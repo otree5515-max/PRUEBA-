@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Olive Tree</title>
+    <style>
+        /* Estilos generales para todo el cuerpo */
+        
+        body {
+            background-color: #1a1a1a;
+            color: #e0e0e0;
+            font-family: 'Courier New', Courier, monospace;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            overflow-x: hidden;
+            position: relative;
+            text-align: center;
+        }
+        /* Título de la página */
+        
+        h1 {
+            color: #ffc107;
+            font-size: 3em;
+            margin-bottom: 20px;
+        }
+        /* Contenedor principal para formularios y selector */
+        
+        .container {
+            background-color: #2a2a2a;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            width: 320px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+            z-index: 10;
+        }
+        /* Estilo de los botones principales y selector de días */
+        
+        .boton-amarillo {
+            background-color: #ffc107;
+            color: #1a1a1a;
+            padding: 15px 25px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 25px;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s, transform 0.2s;
+            white-space: nowrap;
+        }
+        
+        .boton-amarillo:hover {
+            background-color: #ffad33;
+            transform: translateY(-2px);
+        }
+        
+        .boton-amarillo.active {
+            background-color: #ffc107;
+            box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.5);
+        }
+        /* Estilo para los botones de acción (Entrar, Registrarse) */
+        
+        .boton-rojo {
+            background-color: #e63946;
+            color: #fff;
+            padding: 15px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            transition: background-color 0.3s;
+        }
+        
+        .boton-rojo:hover {
+            background-color: #c92f39;
+        }
+        /* Estilo para el botón de "Volver" */
+        
+        .boton-volver {
+            background: none;
+            color: #ffc107;
+            border: none;
+            font-size: 1em;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .boton-volver:hover {
+            text-decoration: underline;
+        }
+        /* Estilo de los formularios */
+        
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+        }
+        
+        h2 {
+            color: #e0e0e0;
+            font-size: 1.5em;
+        }
+        
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #444;
+            background-color: #333;
+            color: #fff;
+            border-radius: 5px;
+            box-sizing: border-box;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        /* Mensajes de error y éxito */
+        
+        .mensaje {
+            margin-top: -10px;
+            font-size: 0.9em;
+            color: #ffc107;
+        }
+        
+        .error {
+            color: #f44336;
+        }
+        /* Ocultar elementos por defecto */
+        
+        .hidden {
+            display: none !important;
+        }
+        /* Estilos del fondo animado */
+        
+        .bg {
+            animation: slide 3s ease-in-out infinite alternate;
+            background-image: linear-gradient(-60deg, #1a1a1a 50%, #2a2a2a 50%);
+            bottom: 0;
+            left: -50%;
+            opacity: 0.5;
+            position: fixed;
+            right: -50%;
+            top: 0;
+            z-index: -1;
+        }
+        
+        .bg2 {
+            animation-direction: alternate-reverse;
+            animation-duration: 4s;
+        }
+        
+        .bg3 {
+            animation-duration: 5s;
+        }
+        
+        @keyframes slide {
+            0% {
+                transform: translateX(-25%);
+            }
+            100% {
+                transform: translateX(25%);
+            }
+        }
+        /* Contenedor de la vista de días */
+        
+        #dias-view {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 900px;
+            position: relative;
+            z-index: 10;
+        }
+        /* Contenedor de los botones de los días */
+        
+        .dias-header {
+            background-color: #2a2a2a;
+            padding: 15px;
+            border-radius: 30px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            overflow-x: auto;
+            justify-content: center;
+            width: fit-content;
+        }
+        /* Mensaje de selección y contenido del día */
+        
+        .contenido-central {
+            background-color: #2a2a2a;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            width: 500px;
+            max-width: 90%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .contenido-central h3 {
+            margin: 0;
+        }
+        /* Estilo para el mensaje de selección de día */
+        
+        .selecciona-dia-container h3 {
+            font-size: 1.5em;
+        }
+        /* Contenido del día seleccionado */
+        
+        .contenido-dia h3 {
+            color: #ffc107;
+            font-size: 2em;
+            margin-bottom: 15px;
+        }
+        
+        .contenido-dia p {
+            color: #e0e0e0;
+            font-size: 1.1em;
+            margin-bottom: 25px;
+        }
+        
+        .print-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            /* Permite que los botones se ajusten en varias líneas */
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .print-button {
+            background-color: #444;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 5px;
+            border: 1px solid #555;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9em;
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        
+        .print-button:hover {
+            background-color: #555;
+            border-color: #666;
+        }
+        
+        .print-button::before {
+            content: '🖨️';
+            font-size: 1.2em;
+        }
+        /* ESTILOS DE LA VENTANA EMERGENTE (MODAL) */
+        
+        #image-modal {
+            display: none;
+            /* Oculto por defecto */
+            position: fixed;
+            z-index: 100;
+            /* Asegura que esté sobre todo lo demás */
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background-color: #2a2a2a;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+            max-width: 90%;
+            max-height: 90%;
+            overflow-y: auto;
+            text-align: center;
+        }
+        
+        .modal-content img {
+            max-width: 100%;
+            height: auto;
+            margin-bottom: 15px;
+            border: 1px solid #444;
+            border-radius: 5px;
+        }
+        
+        .modal-content button {
+            margin-top: 10px;
+        }
+        
+        .close-button {
+            position: absolute;
+            top: 15px;
+            right: 25px;
+            color: #ffc107;
+            font-size: 3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .close-button:hover,
+        .close-button:focus {
+            color: #ffad33;
+            text-decoration: none;
+        }
+        /* Estilos para el contenido de impresión */
+        
+        @media print {
+            body>*:not(#image-modal) {
+                display: none !important;
+            }
+            #image-modal {
+                display: block;
+                position: static;
+                width: auto;
+                height: auto;
+                background: none;
+            }
+            .modal-content {
+                box-shadow: none;
+                max-width: 100%;
+                max-height: none;
+                padding: 0;
+            }
+            .modal-content h3 {
+                color: #000 !important;
+                text-align: center;
+            }
+            .modal-content button,
+            .close-button {
+                display: none !important;
+            }
+            .modal-images-container img {
+                width: 100%;
+                height: auto;
+                page-break-inside: avoid;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div id="main-content">
+        <h1>Olive Tree</h1>
+
+        <div class="container" id="selector">
+            <button class="boton-amarillo" id="btn-login">Iniciar Sesión</button>
+            <button class="boton-amarillo" id="btn-register">Registrarse</button>
+        </div>
+
+        <div class="container hidden" id="forms">
+            <form id="login-form">
+                <h2>Iniciar Sesión</h2>
+                <input type="text" id="loginUsuario" placeholder="Usuario" required />
+                <input type="password" id="loginPassword" placeholder="Contraseña" required />
+                <button type="submit" class="boton-rojo" id="btn-entrar">Entrar</button>
+                <button type="button" class="boton-volver" id="back-login">Volver</button>
+                <p id="loginMensaje" class="mensaje"></p>
+            </form>
+
+            <form id="register-form">
+                <h2>Registrarse</h2>
+                <input type="text" id="registroNombre" placeholder="Nombre" required />
+                <input type="text" id="registroApellido" placeholder="Apellido" required />
+                <input type="email" id="registroCorreo" placeholder="Correo electrónico" required />
+                <input type="text" id="registroUsuario" placeholder="Usuario" required />
+                <input type="password" id="registroPassword" placeholder="Contraseña" required />
+                <button type="submit" class="boton-rojo" id="btn-registrar">Registrarse</button>
+                <button type="button" class="boton-volver" id="back-register">Volver</button>
+                <p id="registroMensaje" class="mensaje"></p>
+            </form>
+        </div>
+    </div>
+
+    <div id="dias-view" class="hidden">
+        <h1>Elige un Día</h1>
+        <div class="dias-header">
+            <button class="boton-amarillo" data-dia="Lunes">Lunes</button>
+            <button class="boton-amarillo" data-dia="Martes">Martes</button>
+            <button class="boton-amarillo" data-dia="Miércoles">Miércoles</button>
+            <button class="boton-amarillo" data-dia="Jueves">Jueves</button>
+            <button class="boton-amarillo" data-dia="Viernes">Viernes</button>
+        </div>
+
+        <div id="contenido-central-wrapper">
+            <div class="contenido-central" id="selecciona-dia-mensaje">
+                <h3>Seleccione el día de la semana correspondiente.</h3>
+            </div>
+
+            <div class="contenido-central hidden" id="contenido-dia-display">
+                <h3 id="dia-titulo"></h3>
+                <p id="dia-texto"></p>
+                <div class="print-buttons" id="print-buttons-container">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="image-modal">
+        <span class="close-button">&times;</span>
+        <div class="modal-content">
+            <h3 id="modal-title"></h3>
+            <div class="modal-images-container"></div>
+            <button class="boton-amarillo" id="print-modal-button">🖨️ Imprimir</button>
+        </div>
+    </div>
+
+    <div class="bg"></div>
+    <div class="bg bg2"></div>
+    <div class="bg bg3"></div>
+
+    <script>
+        // Referencias a elementos
+        const mainContent = document.getElementById('main-content');
+        const diasView = document.getElementById('dias-view');
+        const selector = document.getElementById('selector');
+        const forms = document.getElementById('forms');
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const seleccionaDiaMensaje = document.getElementById('selecciona-dia-mensaje');
+        const contenidoDiaDisplay = document.getElementById('contenido-dia-display');
+        const contenidoCentralWrapper = document.getElementById('contenido-central-wrapper');
+        const printButtonsContainer = document.getElementById('print-buttons-container');
+
+        // Referencias a la ventana emergente
+        const imageModal = document.getElementById('image-modal');
+        const closeModalButton = document.querySelector('.close-button');
+        const printModalButton = document.getElementById('print-modal-button');
+        const modalTitle = document.getElementById('modal-title');
+        const modalImagesContainer = document.querySelector('.modal-images-container');
+
+        // Referencias a botones y campos
+        const btnLogin = document.getElementById('btn-login');
+        const btnRegister = document.getElementById('btn-register');
+        const backLogin = document.getElementById('back-login');
+        const backRegister = document.getElementById('back-register');
+        const diaButtons = document.querySelectorAll('.dias-header .boton-amarillo');
+
+        const loginUsuarioInput = document.getElementById('loginUsuario');
+        const loginPasswordInput = document.getElementById('loginPassword');
+        const loginMensaje = document.getElementById('loginMensaje');
+
+        const registroNombreInput = document.getElementById('registroNombre');
+        const registroApellidoInput = document.getElementById('registroApellido');
+        const registroCorreoInput = document.getElementById('registroCorreo');
+        const registroUsuarioInput = document.getElementById('registroUsuario');
+        const registroPasswordInput = document.getElementById('registroPassword');
+        const registroMensaje = document.getElementById('registroMensaje');
+
+        // Contenido dinámico para cada día
+        const contenidoPorDia = {
+            "Lunes": {
+                titulo: "Lunes",
+                texto: "TAREAS DEL DIA LUNES.",
+                // Cada elemento en este array es un grupo de 4 imágenes
+                gruposDeImagenes: [
+                    [
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20A1%20(1).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20A1%20(2).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20A1%20(3).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20A1%20(4).jpg'
+                    ],
+                    [
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(14).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(15).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(16).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(17).jpg'
+                    ],
+                    [
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(18).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(19).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(27).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(28).jpg'
+                    ],
+                    [
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(29).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(30).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(31).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(32).jpg'
+                    ],
+                    [
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(33).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(34).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(35).jpg',
+                        'https://raw.githubusercontent.com/otree5515-max/Olivetree./main/impresiones/imagenes1/MATH%20E1%20(36).jpg'
+                    ]
+                ]
+            },
+            "Martes": {
+                titulo: "Martes",
+                texto: "TAREAS DEL DIA MARTES.",
+                gruposDeImagenes: [
+                    [
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+1+Img+1',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+1+Img+2',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+1+Img+3',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+1+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+2+Img+1',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+2+Img+2',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+2+Img+3',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+2+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+3+Img+1',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+3+Img+2',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+3+Img+3',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+3+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+4+Img+1',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+4+Img+2',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+4+Img+3',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+4+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+5+Img+1',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+5+Img+2',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+5+Img+3',
+                        'https://via.placeholder.com/400x300/00FF00/FFFFFF?text=Martes+Grupo+5+Img+4'
+                    ]
+                ]
+            },
+            "Miércoles": {
+                titulo: "Miércoles",
+                texto: "TAREAS DEL DIA MIERCOLES.",
+                gruposDeImagenes: [
+                    [
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+1+Img+1',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+1+Img+2',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+1+Img+3',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+1+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+2+Img+1',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+2+Img+2',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+2+Img+3',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+2+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+3+Img+1',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+3+Img+2',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+3+Img+3',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+3+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+4+Img+1',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+4+Img+2',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+4+Img+3',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+4+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+5+Img+1',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+5+Img+2',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+5+Img+3',
+                        'https://via.placeholder.com/400x300/0000FF/FFFFFF?text=Miercoles+Grupo+5+Img+4'
+                    ]
+                ]
+            },
+            "Jueves": {
+                titulo: "Jueves",
+                texto: "TAREAS DEL DIA JUEVES.",
+                gruposDeImagenes: [
+                    [
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+1+Img+1',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+1+Img+2',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+1+Img+3',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+1+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+2+Img+1',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+2+Img+2',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+2+Img+3',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+2+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+3+Img+1',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+3+Img+2',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+3+Img+3',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+3+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+4+Img+1',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+4+Img+2',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+4+Img+3',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+4+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+5+Img+1',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+5+Img+2',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+5+Img+3',
+                        'https://via.placeholder.com/400x300/FFFF00/000000?text=Jueves+Grupo+5+Img+4'
+                    ]
+                ]
+            },
+            "Viernes": {
+                titulo: "Viernes",
+                texto: "TAREAS DEL DIA VIERNES.",
+                gruposDeImagenes: [
+                    [
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+1+Img+1',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+1+Img+2',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+1+Img+3',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+1+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+2+Img+1',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+2+Img+2',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+2+Img+3',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+2+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+3+Img+1',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+3+Img+2',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+3+Img+3',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+3+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+4+Img+1',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+4+Img+2',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+4+Img+3',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+4+Img+4'
+                    ],
+                    [
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+5+Img+1',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+5+Img+2',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+5+Img+3',
+                        'https://via.placeholder.com/400x300/FF00FF/FFFFFF?text=Viernes+Grupo+5+Img+4'
+                    ]
+                ]
+            }
+        };
+
+        // Elementos para mostrar el contenido del día
+        const diaTitulo = document.getElementById('dia-titulo');
+        const diaTexto = document.getElementById('dia-texto');
+
+        // Lógica de navegación principal
+        btnLogin.addEventListener('click', () => {
+            selector.classList.add('hidden');
+            forms.classList.remove('hidden');
+            loginForm.style.display = 'flex';
+            registerForm.style.display = 'none';
+        });
+
+        btnRegister.addEventListener('click', () => {
+            selector.classList.add('hidden');
+            forms.classList.remove('hidden');
+            loginForm.style.display = 'none';
+            registerForm.style.display = 'flex';
+        });
+
+        backLogin.addEventListener('click', () => {
+            forms.classList.add('hidden');
+            selector.classList.remove('hidden');
+            loginForm.reset();
+            loginMensaje.textContent = '';
+        });
+
+        backRegister.addEventListener('click', () => {
+            forms.classList.add('hidden');
+            selector.classList.remove('hidden');
+            registerForm.reset();
+            registroMensaje.textContent = '';
+        });
+
+        // Función para mostrar la vista de los días de la semana
+        function showDiasView() {
+            mainContent.classList.add('hidden');
+            diasView.classList.remove('hidden');
+            contenidoCentralWrapper.classList.remove('hidden');
+            seleccionaDiaMensaje.classList.remove('hidden');
+            contenidoDiaDisplay.classList.add('hidden');
+        }
+
+        // Validación de login
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            if (loginUsuarioInput.value === '' || loginPasswordInput.value === '') {
+                loginMensaje.textContent = '❌ Por favor, llena todos los campos.';
+                loginMensaje.classList.add('error');
+            } else {
+                loginMensaje.textContent = '✅ Inicio de sesión exitoso.';
+                loginMensaje.classList.remove('error');
+                showDiasView();
+            }
+        });
+
+        // Validación de registro
+        registerForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+
+            if (registroNombreInput.value === '' || registroApellidoInput.value === '' || registroCorreoInput.value === '' || registroUsuarioInput.value === '' || registroPasswordInput.value === '') {
+                registroMensaje.textContent = '❌ Por favor, llena todos los campos.';
+                registroMensaje.classList.add('error');
+            } else {
+                registroMensaje.textContent = '✅ Registro exitoso.';
+                registroMensaje.classList.remove('error');
+                showDiasView();
+            }
+        });
+
+        // Lógica para mostrar el contenido de cada día
+        diaButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const diaSeleccionado = button.dataset.dia;
+                mostrarContenidoDia(diaSeleccionado);
+                diaButtons.forEach(btn => btn.classList.remove('active'));
+                button.classList.add('active');
+            });
+        });
+
+        // --- CAMBIO AQUÍ: Ahora generamos 5 botones por grupo de imágenes ---
+        function mostrarContenidoDia(dia) {
+            const data = contenidoPorDia[dia];
+            if (data) {
+                seleccionaDiaMensaje.classList.add('hidden');
+                contenidoDiaDisplay.classList.remove('hidden');
+
+                diaTitulo.textContent = data.titulo;
+                diaTexto.textContent = data.texto;
+
+                printButtonsContainer.innerHTML = ''; // Limpiar botones anteriores
+
+                // Creamos un solo botón que imprimirá las 4 imágenes del día
+                for (let i = 0; i < data.gruposDeImagenes.length; i++) {
+                    const printButton = document.createElement('button');
+                    printButton.classList.add('print-button');
+                    printButton.textContent = `Imprimir Grupo ${i + 1}`;
+
+                    // --- CAMBIO AQUÍ: Pasamos el grupo de imágenes correspondiente ---
+                    printButton.addEventListener('click', () => abrirModal(data.gruposDeImagenes[i], `${data.titulo} - Grupo ${i + 1}`));
+                    printButtonsContainer.appendChild(printButton);
+                }
+            }
+        }
+
+        // NUEVA LÓGICA DE VENTANA EMERGENTE
+        function abrirModal(imagenes, titulo) {
+            modalTitle.textContent = titulo;
+            modalImagesContainer.innerHTML = ''; // Limpiar imágenes anteriores
+            // --- CAMBIO AQUÍ: Recorremos el array de imágenes para crearlas en el modal ---
+            imagenes.forEach(src => {
+                const img = document.createElement('img');
+                img.src = src;
+                modalImagesContainer.appendChild(img);
+            });
+            imageModal.style.display = 'flex'; // Mostrar el modal
+        }
+
+        function cerrarModal() {
+            imageModal.style.display = 'none'; // Ocultar el modal
+        }
+
+        // Lógica para el botón de imprimir dentro del modal
+        printModalButton.addEventListener('click', () => {
+            window.print();
+        });
+
+        // Lógica para cerrar el modal al hacer clic en la X
+        closeModalButton.addEventListener('click', cerrarModal);
+
+        // Opcional: Cerrar el modal si el usuario hace clic fuera de él
+        window.addEventListener('click', (event) => {
+            if (event.target === imageModal) {
+                cerrarModal();
+            }
+        });
+
+
+        // Inicializar la vista central para que muestre el mensaje de selección
+        document.addEventListener('DOMContentLoaded', () => {
+            if (diasView.classList.contains('hidden')) {
+                contenidoCentralWrapper.classList.add('hidden');
+            } else {
+                contenidoCentralWrapper.classList.remove('hidden');
+                seleccionaDiaMensaje.classList.remove('hidden');
+                contenidoDiaDisplay.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+
+</html>
